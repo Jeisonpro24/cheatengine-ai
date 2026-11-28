@@ -95,7 +95,9 @@ Explica tus respuestas de forma clara y útil.
   }
 });
 
-app.get("*", (req, res) => {
+app.use((req, res) => {
+  res.status(404).send("Página no encontrada");
+});
   res.sendFile(path.join(process.cwd(), "public", "index.html"), (err) => {
     if (err) {
       res.status(200).send(
