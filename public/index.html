@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0a">
+<title>CHEATENGINE AI</title>
+<style>
+:root {
+  --bg:#080d0a;
+  --panel:#101914;
+  --green:#35ed83;
+  --muted:#91a398;
+  --border:#203329;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:#f1fff5;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header {
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  border-bottom:1px solid var(--border);
+  background:#0b120e;
+}
+.logo {
+  color:var(--green);
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.status { color:var(--muted); font-size:12px; }
+.dot {
+  display:inline-block;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:6px;
+}
+main {
+  max-width:1050px;
+  margin:auto;
+  padding:28px 18px;
+}
+.hero { margin-bottom:25px; }
+.hero h1 {
+  font-size:clamp(28px,5vw,43px);
+  margin:0 0 10px;
+}
+.hero h1 span { color:var(--green); }
+.hero p { color:var(--muted); }
+.layout {
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:18px;
+}
+aside,.chat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+aside { padding:16px; }
+aside h3 { color:var(--green); font-size:13px; }
+.tool {
+  display:block;
+  padding:12px;
+  margin:7px 0;
+  border-radius:9px;
+  background:#16231b;
+  color:#e7f8ec;
+  font-size:13px;
+}
+.chat {
+  min-height:510px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.chat-head {
+  padding:17px;
+  border-bottom:1px solid var(--border);
+  font-weight:bold;
+}
+.messages {
+  flex:1;
+  min-height:350px;
+  max-height:470px;
+  overflow-y:auto;
+  padding:18px;
+}
+.message {
+  padding:13px 15px;
+  border-radius:12px;
+  margin:10px 0;
+  max-width:90%;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.bot { background:#17251c; border:1px solid #294432; }
+.user {
+  background:#123d27;
+  margin-left:auto;
+}
+.composer {
+  display:flex;
+  gap:9px;
+  padding:14px;
+  border-top:1px solid var(--border);
+}
+input {
+  min-width:0;
+  flex:1;
+  padding:14px;
+  color:white;
+  background:#080f0b;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  font-size:15px;
+}
+input:focus { border-color:var(--green); }
+button {
+  border:0;
+  border-radius:10px;
+  background:var(--green);
+  color:#07130b;
+  font-weight:bold;
+  padding:0 20px;
+  cursor:pointer;
+}
+button:disabled { opacity:.5; }
+footer {
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  padding:20px;
+}
+@media(max-width:650px) {
+  header { padding:0 14px; }
+  main { padding:22px 12px; }
+  .layout { grid-template-columns:1fr; }
+  aside { display:none; }
+  .chat { min-height:65vh; }
+  .messages { min-height:40vh; }
+  button { padding:0 15px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚡ CHEATENGINE AI</div>
+  <div class="status"><span class="dot"></span> Plataforma gratuita</div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Tu mundo gamer.<br><span>Tu inteligencia artificial.</span></h1>
+    <p>Pregunta, programa, aprende y crea con CHEATENGINE AI.</p>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <h3>HERRAMIENTAS</h3>
+      <div class="tool">💬 Chat inteligente</div>
+      <div class="tool">💻 Programación</div>
+      <div class="tool">🎮 Ayuda gamer</div>
+      <div class="tool">🧩 Creación de mods autorizados</div>
+      <div class="tool">✨ Ideas y proyectos</div>
+    </aside>
+
+    <section class="chat">
+      <div class="chat-head">🟢 Asistente CHEATENGINE AI</div>
+      <div class="messages" id="messages">
+        <div class="message bot">
+          ¡Hola! Soy CHEATENGINE AI. ⚡
+
+          Estoy aquí para ayudarte con videojuegos, programación y proyectos.
+
+          ¿Qué quieres crear hoy?
+        </div>
+      </div>
+      <form class="composer" id="chatForm">
+        <input id="question" placeholder="Escribe tu pregunta..." autocomplete="off" maxlength="4000">
+        <button id="send" type="submit">Enviar</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  CHEATENGINE AI · Gratis para todos · Herramientas para aprender y crear
+</footer>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("question");
+const messages = document.getElementById("messages");
+const send = document.getElementById("send");
+
+const history = [];
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const question = input.value.trim();
+  if (!question || send.disabled) return;
+
+  addMessage(question, "user");
+  history.push({ role:"user", content:question });
+  input.value = "";
+  send.disabled = true;
+  send.textContent = "...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ messages:history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "No se pudo conectar.");
+    }
+
+    const answer = data.answer || "No recibí una respuesta.";
+    history.push({ role:"assistant", content:answer });
+    addMessage(answer, "bot");
+
+  } catch (error) {
+    addMessage("⚠️ " + error.message, "bot");
+  } finally {
+    send.disabled = false;
+    send.textContent = "Enviar";
+    input.focus();
+  }
+});
+</script>
+</body>
+</html>
